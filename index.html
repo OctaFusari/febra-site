@@ -271,7 +271,7 @@ input.bad{border-color:#ff7a66}
  <div class="wrap shop">
   <div>
    <h2 class="rv">Prevendite</h2>
-   <p class="lead rv" style="--d:.1s">Capodanno, 31 dicembre, al Neuruni Social Club. Cinque passaggi, due minuti. Serve nome e cognome di ogni persona che entra. Ingresso <b><span class="pz"></span></b>. <b>Solo maggiorenni (18+).</b></p>
+   <p class="lead rv" style="--d:.1s">Capodanno, 31 dicembre, al Neuruni Social Club. Cinque passaggi, due minuti. Serve nome e cognome di ogni persona che entra. <b>Solo maggiorenni (18+).</b></p>
    <div class="panel tile dots rv" style="--d:.2s">
     <div class="prog" id="prog"></div>
     <div class="sh"><h3 id="stTitle"></h3><small id="stCount"></small></div>
@@ -294,7 +294,7 @@ input.bad{border-color:#ff7a66}
 
     <div class="step" data-t="Tesseramento">
       <div id="formNew">
-        <p style="margin-top:0">Per entrare bisogna essere tesserati all'<b>associazione NeurUni</b>: il tesseramento si fa compilando questo form. Ingresso <span class="pz"></span>. <b>Chi è già tesserato a NeurUni non deve rifarlo.</b></p>
+        <p style="margin-top:0">Per entrare bisogna essere tesserati all'<b>associazione NeurUni</b>: il tesseramento si fa compilando questo form. <b>Chi è già tesserato a NeurUni non deve rifarlo.</b></p>
         <p class="small" id="formWho" style="margin-top:0"></p>
         <div class="nav" style="margin-top:0"><a class="btn" id="formLink" target="_blank" rel="noopener">Fai il tesseramento ↗</a><button type="button" class="ghost" id="copyForm">Copia link per gli amici</button></div>
         <div class="box"><label class="check"><input type="checkbox" id="formOk"><span id="formOkTxt"></span></label></div>
@@ -510,16 +510,16 @@ const evLabel=e=>fmt(parse(e.data),{weekday:'long',day:'numeric',month:'long'})+
 function drawDates(){$('#dates').innerHTML=CFG.eventi.map(e=>{const d=parse(e.data);return`<button type="button" class="date" data-id="${esc(e.id)}" aria-pressed="${e.id===st.ev}"><span class="d">${d.getDate()}<small>${esc(fmt(d,{month:'short'}))}</small></span><b>${esc(e.nome?e.nome+', ':'')}${esc(fmt(d,{weekday:'long'}))} dalle ${esc(e.ora)}</b><span>${esc(e.luogo)}</span></button>`}).join('')}
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('.date');if(!b)return;st.ev=b.dataset.id;drawDates()});
 
-function drawQty(){const o=$('#q');o.textContent=st.q;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');{const k=st.q-nuovi().length,full=eur(CFG.prezzo+CFG.tessera),base=eur(CFG.prezzo);$('#each').textContent=k?`${st.q-k} × ${full} + ${k} × ${base}`:`${st.q} × ${full} ingresso + tessera`;}$('#tot').textContent=eur(total());$('#split').textContent=`Ingresso ${PZ()}: se hai già la tessera lo indichi al passo dopo e il totale si aggiorna da solo.`;$('#minus').disabled=st.q<=1;$('#plus').disabled=st.q>=CFG.max;nav()}
+function drawQty(){const o=$('#q');o.textContent=st.q;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');{const k=st.q-nuovi().length,full=eur(CFG.prezzo+CFG.tessera),base=eur(CFG.prezzo);$('#each').textContent=k?`${st.q-k} × ${full} + ${k} × ${base}`:`${st.q} × ${full} ingresso + tessera`;}$('#tot').textContent=eur(total());$('#split').textContent=`${eur(CFG.prezzo)} se sei già tesserato NeurUni: lo indichi al passo dopo.`;$('#minus').disabled=st.q<=1;$('#plus').disabled=st.q>=CFG.max;nav()}
 $('#minus').onclick=()=>{if(st.q>1){st.q--;drawQty()}};$('#plus').onclick=()=>{if(st.q<CFG.max){st.q++;drawQty()}};
 
 function drawNames(){
   while(st.names.length<st.q)st.names.push({n:'',c:'',s:false});
   $('#names').innerHTML=Array.from({length:st.q},(_,i)=>{const p=st.names[i];return`<div class="who"><span class="n">${i+1}</span><div><label class="f" for="n${i}">Nome</label><input type="text" id="n${i}" data-i="${i}" data-k="n" autocomplete="${i?'off':'given-name'}" value="${esc(p.n)}"></div><div><label class="f" for="c${i}">Cognome</label><input type="text" id="c${i}" data-i="${i}" data-k="c" autocomplete="${i?'off':'family-name'}" value="${esc(p.c)}"></div><label class="soc"><input type="checkbox" data-i="${i}" data-k="s"${p.s?' checked':''}><span>Già socio NeurUni</span></label></div>`}).join('');
-  $('#nameTot').textContent='Totale: '+eur(total())+(nuovi().length?` (di cui ${eur(nuovi().length*CFG.tessera)} di tessera per ${nuovi().length===1?'1 nuovo socio':nuovi().length+' nuovi soci'})`:' (tutti già soci)');
+  $('#nameTot').textContent='Totale: '+eur(total());
   $('#nameErr').textContent='';
 }
-const onName=e=>{const t=e.target;if(!t.dataset.k)return;st.names[+t.dataset.i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;t.classList.remove('bad');ls.set('names',st.names);if(t.type==='checkbox'){st.formOk=false;$('#nameTot').textContent='Totale: '+eur(total())+(nuovi().length?` (di cui ${eur(nuovi().length*CFG.tessera)} di tessera per ${nuovi().length===1?'1 nuovo socio':nuovi().length+' nuovi soci'})`:' (tutti già soci)')}};
+const onName=e=>{const t=e.target;if(!t.dataset.k)return;st.names[+t.dataset.i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;t.classList.remove('bad');ls.set('names',st.names);if(t.type==='checkbox'){st.formOk=false;$('#nameTot').textContent='Totale: '+eur(total())}};
 $('#names').addEventListener('input',onName);$('#names').addEventListener('change',onName);
 const people=()=>Array.from({length:st.q},(_,i)=>st.names[i]||{n:'',c:'',s:false}).map(p=>({n:(p.n||'').trim(),c:(p.c||'').trim(),s:!!p.s}));
 const nuovi=()=>people().filter(p=>!p.s);
@@ -538,7 +538,7 @@ const causale=()=>{const full=`${CFG.causale} - ${people().map(p=>p.n+' '+p.c).j
 function drawPay(){
   $$('.pay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.pay));
   const tot=eur(total()),box=$('#payBox');
-  const conto=`<div class="box"><p class="small" style="margin:0 0 6px">Ingresso <b style="color:var(--ye)">${esc(PZ())}</b></p>${people().map(p=>`<div class="row"><div><small>${p.s?'già tesserato':'con tesseramento'}</small>${esc(p.n+' '+p.c)}</div><b>${esc(eur(CFG.prezzo+(p.s?0:CFG.tessera)))}</b></div>`).join('')}<div class="row"><div><small>Totale da pagare</small></div><b style="font-size:22px;color:var(--ye)">${esc(tot)}</b></div></div>`;
+  const conto=`<div class="box">${people().map(p=>`<div class="row"><div><small>${p.s?'già tesserato':'con tesseramento'}</small>${esc(p.n+' '+p.c)}</div><b>${esc(eur(CFG.prezzo+(p.s?0:CFG.tessera)))}</b></div>`).join('')}<div class="row"><div><small>Totale da pagare</small></div><b style="font-size:22px;color:var(--ye)">${esc(tot)}</b></div></div>`;
   if(!st.pay){box.innerHTML=conto+`<p class="small">Scegli come pagare ${esc(tot)}.</p>`;return}
   if(st.pay==='paypal'){
     box.innerHTML=conto+`<div class="box"><div class="row"><div><small>Nella nota PayPal scrivi</small><code>${esc(causale())}</code></div><button type="button" class="ghost" data-copy="c">Copia</button></div></div><a class="btn" style="width:100%" target="_blank" rel="noopener" href="https://paypal.me/${encodeURIComponent(CFG.paypal)}/${st.q*CFG.prezzo}EUR">Paga ${esc(tot)} con PayPal ↗</a><p class="small">Si apre PayPal con l'importo già inserito. Poi torna qui e premi “Ho pagato”.</p>`;
