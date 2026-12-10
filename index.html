@@ -276,7 +276,7 @@ input.bad{border-color:#ff7a66}
  <div class="wrap shop">
   <div>
    <h2 class="rv">Prevendite</h2>
-   <p class="lead rv" style="--d:.1s">Capodanno, 31 dicembre, al Neuruni Social Club. Cinque passaggi, due minuti. Serve nome e cognome di ogni persona che entra.</p>
+   <p class="lead rv" style="--d:.1s">Capodanno, 31 dicembre, al Neuruni Social Club. Cinque passaggi, due minuti. Serve nome e cognome di ogni persona che entra. <b>Solo maggiorenni (18+).</b></p>
    <div class="panel tile dots rv" style="--d:.2s">
     <div class="prog" id="prog"></div>
     <div class="sh"><h3 id="stTitle"></h3><small id="stCount"></small></div>
@@ -291,7 +291,9 @@ input.bad{border-color:#ff7a66}
 
     <div class="step" data-t="Chi viene">
       <p class="small" style="margin-top:0">Nome e cognome come sul documento: li controlliamo all'ingresso.</p>
-      <div id="names"></div><p class="err" id="nameErr"></p>
+      <div id="names"></div>
+      <div class="box"><label class="check"><input type="checkbox" id="adult"><span>Confermo che tutte le persone in lista sono <b>maggiorenni (18+)</b>. All'ingresso controlliamo il documento.</span></label></div>
+      <p class="err" id="nameErr"></p>
     </div>
 
     <div class="step" data-t="Il form">
@@ -386,7 +388,7 @@ footer .hand{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50
  <div class="faq">
   <div class="tile dots rv"><h3>Perché il form Google?</h3><p>Ci serve per la registrazione. Lo compila ogni persona una volta sola, poi vale per tutte le Febra successive.</p></div>
   <div class="tile dots rv" style="--d:.12s"><h3>Come arriva la conferma?</h3><p>Dopo il pagamento mandi il riepilogo su WhatsApp con il codice ordine. Quando vediamo i soldi, ti rispondiamo.</p></div>
-  <div class="tile dots rv" style="--d:.24s"><h3>Cosa porto all'ingresso?</h3><p>Il documento: controlliamo nome e cognome sulla lista. Il codice ordine aiuta se qualcosa non torna.</p></div>
+  <div class="tile dots rv" style="--d:.24s"><h3>Cosa porto all'ingresso?</h3><p>Un documento d'identità: l'ingresso è riservato ai maggiorenni (18+) e controlliamo nome e cognome sulla lista. Il codice ordine aiuta se qualcosa non torna.</p></div>
  </div>
 </div></section>
 <footer><img class="fw" src="media/logo-white.png" alt="febra"><p class="hand">dance among the embers</p></footer>
@@ -482,7 +484,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   requestAnimationFrame(loop)}
 
 /* hero */
-{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,'Prevendita '+eur(CFG.prezzo)].map(x=>`<li>${esc(x)}</li>`).join('')}
+{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,'Prevendita '+eur(CFG.prezzo),'Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
 const v=$('#vid');if(v){v.play?.().catch(()=>{});if(RM)v.pause()}
 
 /* scintille dai bottoni */
@@ -512,7 +514,7 @@ function drawNames(){
 }
 $('#names').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;st.names[+t.dataset.i][t.dataset.k]=t.value;t.classList.remove('bad');ls.set('names',st.names)});
 const people=()=>st.names.slice(0,st.q).map(p=>({n:p.n.trim(),c:p.c.trim()}));
-function namesValid(){let ok=true;$$('#names input').forEach(i=>{const bad=i.value.trim().length<2;i.classList.toggle('bad',bad);if(bad)ok=false});$('#nameErr').textContent=ok?'':'Manca qualche nome o cognome.';if(!ok)$('#names input.bad')?.focus();return ok}
+function namesValid(){let ok=true;$$('#names input').forEach(i=>{const bad=i.value.trim().length<2;i.classList.toggle('bad',bad);if(bad)ok=false});if(!ok){$('#nameErr').textContent='Manca qualche nome o cognome.';$('#names input.bad')?.focus();return false}if(!$('#adult').checked){$('#nameErr').textContent='L\'ingresso è solo per maggiorenni: conferma che tutte le persone hanno almeno 18 anni.';$('#adult').focus();return false}$('#nameErr').textContent='';return true}
 
 $('#formLink').href=CFG.form;
 function drawForm(){$('#formOld').hidden=!st.form;$('#formNew').hidden=st.form;$('#formOk').checked=st.formOk;$('#formOkTxt').textContent=st.q>1?`Tutte le ${st.q} persone in lista hanno compilato il form (anche in passato)`:'Ho compilato il form (anche in passato)'}
