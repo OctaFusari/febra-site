@@ -23,3 +23,13 @@ Per provarlo in locale serve un piccolo server (l'effetto WebGL non funziona apr
 ```
 python3 -m http.server 8000
 ```
+
+## Ordini su Google Sheets
+
+Ogni ordine confermato con "Ho pagato" viene scritto in un foglio Google, una riga per persona, con stato "in attesa".
+
+1. Nel foglio: Estensioni → Apps Script, incolla `apps-script/Codice.gs`, salva.
+2. Esegui il deployment → Nuovo deployment → App web. Esegui come: Me, Chi ha accesso: Chiunque.
+3. Copia l'URL che finisce con `/exec` in `sheet:` nel blocco `CONFIGURAZIONE` di `index.html`.
+
+Quando il pagamento arriva, cambiate lo stato della riga in "pagato". Funziona dal sito pubblicato (per esempio GitHub Pages), non dall'anteprima di Claude.

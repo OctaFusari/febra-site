@@ -299,6 +299,7 @@ input.bad{border-color:#ff7a66}
       <ul id="okList"></ul>
       <a class="btn" id="wa" target="_blank" rel="noopener">Manda il riepilogo su WhatsApp</a>
       <p class="small" id="waTxt"></p>
+      <p class="small" id="saveTxt" aria-live="polite"></p>
       <p class="small">La prevendita è confermata quando ti rispondiamo dopo aver visto il pagamento.</p>
     </div>
 
@@ -383,7 +384,8 @@ const CFG={
   iban:'IT92 Z080 1620 8000 0004 1430 150',
   causale:'Tesseramento', // inizio della causale, seguito dai nomi
   intestatario:'NeurUni',
-  whatsapp:'393273133722' // numero con prefisso, senza +
+  whatsapp:'393273133722', // numero con prefisso, senza +
+  sheet:'' // URL dell'app web Apps Script (…/exec): ogni ordine finisce nel foglio Google
 };
 /* =============================================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -540,9 +542,20 @@ function go(i,scroll=true){
   nav();if(i===5)drawOk();
   const p=$('.panel'),r=p.getBoundingClientRect();if(scroll&&(r.top<0||r.top>innerHeight*.5))p.scrollIntoView({block:'start'});
 }
+/* salva l'ordine nel foglio Google (una riga per persona, stato "in attesa") */
+function saveOrder(){
+  const out=$('#saveTxt');if(!CFG.sheet||st.saved===code())return;
+  const e=ev(),data={codice:code(),evento:`${e.nome||'Febra'} ${fmt(parse(e.data),{day:'2-digit',month:'2-digit'})}`,metodo:st.pay==='paypal'?'PayPal':'Bonifico',
+    causale:causale(),quantita:st.q,totale:st.q*CFG.prezzo,persone:people().map(p=>({nome:p.n,cognome:p.c}))};
+  out.textContent='Sto registrando l\'ordine…';
+  fetch(CFG.sheet,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
+    .then(()=>{st.saved=data.codice;out.textContent='✓ Ordine registrato nella nostra lista.'})
+    .catch(()=>{out.textContent='Non siamo riusciti a registrare l\'ordine: manda il riepilogo su WhatsApp, così lo segniamo noi.'});
+}
 $('#next').onclick=()=>{
   if(st.step===2&&!namesValid())return;
   if(st.step===3&&st.formOk){st.form=true;ls.set('formDone',true)}
+  if(st.step===4)saveOrder();
   go(Math.min(st.step+1,N-1));
 };
 $('#back').onclick=()=>go(Math.max(st.step-1,0));
