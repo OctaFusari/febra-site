@@ -295,7 +295,7 @@ input.bad{border-color:#ff7a66}
     <div class="step ok" data-t="Fatto">
       <p class="hand" style="margin:0">ci vediamo tra le braci</p>
       <div class="big" id="okCode"></div>
-      <p class="small">Il tuo codice ordine: mettilo nella causale e tienilo a portata di mano.</p>
+      <p class="small">Il tuo codice ordine: scrivilo nel messaggio WhatsApp e tienilo a portata di mano.</p>
       <ul id="okList"></ul>
       <a class="btn" id="wa" target="_blank" rel="noopener">Manda il riepilogo su WhatsApp</a>
       <p class="small" id="waTxt"></p>
@@ -379,9 +379,10 @@ const CFG={
   voci:[['Associazione',10],['Costi della serata',10]], // come si divide il prezzo
   max:8,                // prevendite massime per ordine
   form:'https://forms.gle/INCOLLA-QUI-IL-TUO-FORM',
-  paypal:'febra',       // nome utente paypal.me
-  iban:'IT60 X054 2811 1010 0000 0123 456',
-  intestatario:'Neuruni',
+  paypal:'FebraFestival', // nome utente paypal.me
+  iban:'IT92 Z080 1620 8000 0004 1430 150',
+  causale:'Tesseramento', // inizio della causale, seguito dai nomi
+  intestatario:'NeurUni',
   whatsapp:'393331234567' // numero con prefisso, senza +
 };
 /* =============================================== */
@@ -497,7 +498,7 @@ $('#formReset').onclick=()=>{st.form=false;st.formOk=false;ls.set('formDone',fal
 copyBtn($('#copyForm'),()=>CFG.form);
 
 const code=()=>st.code||(st.code='FB-'+Array.from({length:4},()=>'ACDEFHJKMNPRTUVWXY3479'[Math.floor(R()*22)]).join(''));
-const causale=()=>`${code()} Febra ${fmt(parse(ev().data),{day:'2-digit',month:'2-digit'})} - ${people().map(p=>p.c).join(', ')}`;
+const causale=()=>{const full=`${CFG.causale} - ${people().map(p=>p.n+' '+p.c).join(', ')}`;return full.length<=140?full:`${CFG.causale} - ${people().map(p=>p.c).join(', ')}`};
 function drawPay(){
   $$('.pay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.pay));
   const tot=eur(st.q*CFG.prezzo),box=$('#payBox');
