@@ -254,6 +254,22 @@ input.bad{border-color:#ff7a66}
 .ok ul{list-style:none;padding:0;margin:14px 0;text-align:left}
 .ok li{padding:8px 0;border-bottom:1px solid rgba(241,228,200,.2)}
 .ok .hand{font-size:28px;color:var(--ye)}
+.saving{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:rgba(18,15,14,.97);animation:in .3s}
+.sv-ico{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 25%,var(--or) 60%,var(--ye) 85%,#fff3c4 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));filter:drop-shadow(0 0 10px rgba(255,138,42,.8));animation:spinr .9s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.tick{width:64px;height:64px;display:none}
+.tick path{fill:none;stroke:var(--ye);stroke-width:5;stroke-linecap:square;stroke-dasharray:44;stroke-dashoffset:44;animation:draw .5s .15s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.saving .x{display:none;font:italic 900 64px/1 "Barlow Condensed",sans-serif;color:var(--or)}
+.saving[data-s=ok] .ring{animation:none;background:none;box-shadow:inset 0 0 0 3px var(--ye),0 0 30px rgba(255,194,74,.5);border-radius:50%}
+.saving[data-s=ok] .tick{display:block}
+.saving[data-s=err] .ring{display:none}.saving[data-s=err] .x{display:block}
+.sv-msg{margin:0;max-width:32ch;font:italic 900 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--cr)}
+.saving[data-s=ok] .sv-msg{font-size:46px;color:var(--ye)}
+.saving[data-s=err] .sv-msg{font:600 16px/1.45 Archivo,sans-serif;text-transform:none}
+.sv-act{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.panel{position:relative}
 @media(max-width:860px){.shop{grid-template-columns:minmax(0,1fr)}.poster{display:none}}
 </style>
 <section class="band on-or" id="prevendite">
@@ -304,6 +320,11 @@ input.bad{border-color:#ff7a66}
     </div>
 
     <div class="nav" id="nav"><button type="button" class="ghost" id="back">Indietro</button><button type="button" id="next">Avanti</button></div>
+    <div class="saving" id="saving" hidden role="status" aria-live="polite">
+      <div class="sv-ico"><span class="ring"></span><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27 L23 36 L39 17"/></svg><span class="x">!</span></div>
+      <p class="sv-msg"></p>
+      <div class="sv-act" hidden><button type="button" id="svRetry">Riprova</button><button type="button" class="ghost" id="svSkip">Continua e avvisa su WhatsApp</button></div>
+    </div>
    </div>
   </div>
   
@@ -544,18 +565,31 @@ function go(i,scroll=true){
 }
 /* salva l'ordine nel foglio Google (una riga per persona, stato "in attesa") */
 function saveOrder(){
-  const out=$('#saveTxt');if(!CFG.sheet||st.saved===code())return;
-  const e=ev(),data={codice:code(),evento:`${e.nome||'Febra'} ${fmt(parse(e.data),{day:'2-digit',month:'2-digit'})}`,metodo:st.pay==='paypal'?'PayPal':'Bonifico',
+  const out=$('#saveTxt'),e=ev(),data={codice:code(),evento:`${e.nome||'Febra'} ${fmt(parse(e.data),{day:'2-digit',month:'2-digit'})}`,metodo:st.pay==='paypal'?'PayPal':'Bonifico',
     causale:causale(),quantita:st.q,totale:st.q*CFG.prezzo,persone:people().map(p=>({nome:p.n,cognome:p.c}))};
-  out.textContent='Sto registrando l\'ordine…';
-  fetch(CFG.sheet,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
-    .then(()=>{st.saved=data.codice;out.textContent='✓ Ordine registrato nella nostra lista.'})
-    .catch(()=>{out.textContent='Non siamo riusciti a registrare l\'ordine: manda il riepilogo su WhatsApp, così lo segniamo noi.'});
+  const req=fetch(CFG.sheet,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+  const wait=new Promise((_,ko)=>setTimeout(()=>ko(new Error('timeout')),15000));
+  return Promise.race([req,wait]).then(()=>{st.saved=data.codice;out.textContent='✓ Ordine registrato nella nostra lista.'});
 }
+/* caricamento → confermato, poi la schermata finale */
+const ov=$('#saving');
+function overlay(state,msg){ov.hidden=!state;ov.dataset.s=state||'';if(msg)ov.querySelector('.sv-msg').textContent=msg;ov.querySelector('.sv-act').hidden=state!=='err'}
+function submitOrder(){
+  if(!CFG.sheet||st.saved===code()){go(5);return}
+  overlay('load','Sto registrando il tuo ordine…');$('#next').disabled=$('#back').disabled=true;
+  const t0=performance.now();
+  saveOrder().then(()=>{
+    const pause=Math.max(0,900-(performance.now()-t0));
+    setTimeout(()=>{overlay('ok','Confermato');const r=ov.getBoundingClientRect();sparkAt(r.left+r.width/2,r.top+r.height/2-30,50,1.2);
+      setTimeout(()=>{overlay(null);$('#back').disabled=false;go(5)},1300)},pause);
+  }).catch(()=>{overlay('err','Non siamo riusciti a registrare l\'ordine. Controlla la connessione e riprova.');$('#back').disabled=false;nav()});
+}
+$('#svRetry').onclick=()=>submitOrder();
+$('#svSkip').onclick=()=>{overlay(null);$('#saveTxt').textContent='Ordine non registrato: manda il riepilogo su WhatsApp, così lo segniamo noi.';go(5)};
 $('#next').onclick=()=>{
   if(st.step===2&&!namesValid())return;
   if(st.step===3&&st.formOk){st.form=true;ls.set('formDone',true)}
-  if(st.step===4)saveOrder();
+  if(st.step===4){submitOrder();return}
   go(Math.min(st.step+1,N-1));
 };
 $('#back').onclick=()=>go(Math.max(st.step-1,0));
