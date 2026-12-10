@@ -80,7 +80,7 @@ html.js:not(.introdone){overflow:hidden}
 html:not(.js) #intro{display:none}
 .stage{display:grid;place-items:center;min-height:0}
 .hin{will-change:transform,opacity}
-.nx{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;width:min(100%,940px);padding:clamp(18px,2.6vw,28px);background:rgba(18,15,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative;box-shadow:0 0 0 6px var(--ch),0 30px 60px -30px rgba(0,0,0,.9)}
+.nx{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;width:min(100%,1040px);padding:clamp(18px,2.6vw,28px);background:rgba(18,15,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative;box-shadow:0 0 0 6px var(--ch),0 30px 60px -30px rgba(0,0,0,.9)}
 .nx::after{content:"";position:absolute;inset:8px;border:1px solid var(--hair);pointer-events:none}
 .nx .thumb{width:100%;height:auto;display:block}
 .ill .d{animation:bop .62s ease-in-out infinite alternate;transform-box:fill-box}
@@ -102,7 +102,7 @@ html:not(.js) #intro{display:none}
 .cta{min-height:62px;padding:0 40px;font-size:25px}
 .js .htop,.js .nx{opacity:0;transform:translateY(16px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .introdone .htop,.introdone .nx{opacity:1!important;transform:none!important}.introdone .nx{transition-delay:.35s!important}
-@media(max-width:700px){.nx{grid-template-columns:minmax(0,1fr)}.nx .thumb{max-width:300px;margin:0 auto}.cta{width:100%}}
+@media(max-width:700px){.nx{grid-template-columns:minmax(0,1fr)}.nx .thumb{max-width:440px;margin:0 auto}.cta{width:100%}}
 </style>
 <div id="intro" aria-hidden="true"><div class="logo" id="logo"><canvas id="logoCv"></canvas><h1>febra</h1></div></div>
 <header class="hero" id="hero">
@@ -113,75 +113,38 @@ html:not(.js) #intro{display:none}
   </div>
   <div class="stage hin" id="hin">
     <div class="nx">
-<svg class="thumb ill" viewBox="0 0 400 400" role="img" aria-label="Illustrazione: tre persone che ballano tra le braci">
+<svg class="thumb ill" viewBox="0 0 480 360" role="img" aria-label="Illustrazione: murale fluorescente con una figura che tiene una galassia, sopra un letto di braci">
  <defs>
   <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
-  <pattern id="bgS" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="22" fill="#5a2085"/><rect width="9" height="22" fill="#6d2ba0"/></pattern>
-  <pattern id="clA" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="14" height="14" fill="#fff1e2"/><rect width="6" height="14" fill="#e3241b"/></pattern>
-  <pattern id="clB" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><rect width="14" height="14" fill="#ffc24a"/><rect width="6" height="14" fill="#c2307a"/></pattern>
-  <pattern id="clC" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ff6a14"/><circle cx="6" cy="6" r="2.6" fill="#1d0a22"/></pattern>
-  <radialGradient id="glow" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#fff2a8"/><stop offset=".35" stop-color="#ffb02e"/><stop offset=".7" stop-color="#ff5a14"/><stop offset="1" stop-color="#c41d1d"/></radialGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset=".5" stop-color="#ff5a14"/><stop offset="1" stop-color="#c41d1d"/></linearGradient>
  </defs>
- <rect width="400" height="400" fill="#140812"/>
- <rect x="14" y="14" width="372" height="372" fill="#ff8a1f"/>
- <rect x="14" y="14" width="372" height="372" fill="none" stroke="#140812" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 17"/>
+ <rect width="480" height="360" fill="#140812"/>
+ <rect x="14" y="14" width="452" height="332" fill="#ff8a1f"/>
+ <rect x="14" y="14" width="452" height="332" fill="none" stroke="#140812" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 17"/>
+ <image href="media/mural-ill.png" x="34" y="34" width="412" height="292" preserveAspectRatio="xMidYMid slice"/>
  <g filter="url(#wob)" stroke="#140812" stroke-linejoin="round" stroke-linecap="round">
-  <rect x="36" y="36" width="328" height="328" fill="url(#bgS)" stroke-width="5"/>
-  <g class="fl" stroke-width="4">
-   <path d="M44,330 C34,270 70,250 58,196 C90,232 104,270 92,330 Z" fill="#e3241b"/>
-   <path d="M150,330 C140,262 176,236 162,170 C196,214 206,262 196,330 Z" fill="#ff6a14"/>
-   <path d="M246,330 C236,268 266,240 258,186 C290,226 300,268 292,330 Z" fill="#e3241b"/>
-   <path d="M318,330 C310,280 336,256 330,210 C356,244 364,282 358,330 Z" fill="#ff6a14"/>
+  <rect x="34" y="34" width="412" height="292" fill="none" stroke-width="6"/>
+  <g transform="rotate(3 372 76)">
+   <rect x="306" y="44" width="128" height="66" fill="#fff1e2" stroke-width="4"/>
+   <text x="370" y="82" text-anchor="middle" fill="#140812" stroke="none" font-family="Archivo,sans-serif" font-weight="900" font-size="32" style="font-variation-settings:'wdth' 125;letter-spacing:-.04em">febra</text>
+   <text x="370" y="100" text-anchor="middle" fill="#c41d1d" stroke="none" font-family="'Space Mono',monospace" font-weight="700" font-size="11" letter-spacing="1">CAPODANNO</text>
   </g>
-  <g transform="rotate(-2 200 92)">
-   <rect x="50" y="46" width="300" height="90" fill="#fff1e2" stroke-width="5"/>
-   <g fill="#140812" stroke="none" font-family="'Permanent Marker',cursive" font-size="18">
-    <text x="64" y="78">DANCE</text><text x="64" y="100">AMONG THE</text><text x="64" y="122">EMBERS</text>
-   </g>
-   <text x="268" y="100" text-anchor="middle" fill="#140812" stroke="none" font-family="Archivo,sans-serif" font-weight="900" font-size="44" style="font-variation-settings:'wdth' 125;letter-spacing:-.04em">febra</text>
-   <text x="268" y="124" text-anchor="middle" fill="#c41d1d" stroke="none" font-family="'Space Mono',monospace" font-weight="700" font-size="14" letter-spacing="1">CAPODANNO</text>
-  </g>
-  <g class="d d1" transform="translate(112 0)">
-   <path d="M-24,246 L-50,212 L-44,170" fill="none" stroke-width="15"/><path d="M-24,246 L-50,212 L-44,170" fill="none" stroke="#ffcf5a" stroke-width="8"/>
-   <path d="M24,246 L46,226 L60,192" fill="none" stroke-width="15"/><path d="M24,246 L46,226 L60,192" fill="none" stroke="#ffcf5a" stroke-width="8"/>
-   <path d="M-36,330 C-38,272 -28,240 0,234 C28,240 38,272 36,330 Z" fill="url(#clA)" stroke-width="4"/>
-   <circle cx="0" cy="206" r="23" fill="#ffcf5a" stroke-width="4"/>
-   <path d="M-24,196 C-20,176 20,176 24,196 Z" fill="#e3241b" stroke-width="4"/>
-   <path d="M-11,206 q4,4 8,0 M4,206 q4,4 8,0" fill="none" stroke-width="3"/><ellipse cx="0" cy="218" rx="4" ry="5" fill="#140812" stroke="none"/>
-   <circle cx="-44" cy="168" r="7" fill="#ffcf5a" stroke-width="3"/><circle cx="60" cy="190" r="7" fill="#ffcf5a" stroke-width="3"/>
-  </g>
-  <g class="d d2" transform="translate(202 -6)">
-   <path d="M-22,244 L-42,196 L-30,152" fill="none" stroke-width="15"/><path d="M-22,244 L-42,196 L-30,152" fill="none" stroke="#ffcf5a" stroke-width="8"/>
-   <path d="M22,244 L42,196 L30,152" fill="none" stroke-width="15"/><path d="M22,244 L42,196 L30,152" fill="none" stroke="#ffcf5a" stroke-width="8"/>
-   <path d="M-38,336 C-40,276 -30,242 0,236 C30,242 40,276 38,336 Z" fill="url(#clB)" stroke-width="4"/>
-   <circle cx="0" cy="208" r="24" fill="#ffcf5a" stroke-width="4"/>
-   <path d="M-12,208 q5,5 10,0 M3,208 q5,5 10,0" fill="none" stroke-width="3"/><path d="M-7,219 q7,7 14,0 Z" fill="#140812" stroke-width="2"/>
-   <path d="M-22,196 C-26,170 26,170 22,196 C10,186 -10,186 -22,196 Z" fill="#5a2085" stroke-width="4"/>
-   <circle cx="-30" cy="150" r="7" fill="#ffcf5a" stroke-width="3"/><circle cx="30" cy="150" r="7" fill="#ffcf5a" stroke-width="3"/>
-  </g>
-  <g class="d d3" transform="translate(292 2)">
-   <path d="M-22,246 L-46,228 L-60,196" fill="none" stroke-width="15"/><path d="M-22,246 L-46,228 L-60,196" fill="none" stroke="#ffcf5a" stroke-width="8"/>
-   <path d="M22,246 L48,214 L42,172" fill="none" stroke-width="15"/><path d="M22,246 L48,214 L42,172" fill="none" stroke="#ffcf5a" stroke-width="8"/>
-   <path d="M-35,330 C-37,272 -28,240 0,234 C28,240 37,272 35,330 Z" fill="url(#clC)" stroke-width="4"/>
-   <circle cx="0" cy="206" r="22" fill="#ffcf5a" stroke-width="4"/>
-   <path d="M-22,200 C-24,180 -8,176 0,178 C10,170 26,180 22,200 C14,190 -14,190 -22,200 Z" fill="#140812" stroke-width="3"/>
-   <path d="M-10,207 q4,4 8,0 M4,207 q4,4 8,0" fill="none" stroke-width="3"/><path d="M-5,217 q5,4 10,0" fill="none" stroke-width="3"/>
-   <circle cx="-60" cy="194" r="7" fill="#ffcf5a" stroke-width="3"/><circle cx="42" cy="170" r="7" fill="#ffcf5a" stroke-width="3"/>
-  </g>
-  <rect x="36" y="318" width="328" height="46" fill="url(#glow)" stroke="none"/>
+  <text x="48" y="286" transform="rotate(-4 48 286)" fill="#fff1e2" stroke-width="5" paint-order="stroke" font-family="'Permanent Marker',cursive" font-size="22">dance among the embers</text>
+  <rect x="34" y="304" width="412" height="22" fill="url(#glow)" stroke="none"/>
   <g stroke-width="4" fill="#3b302e">
-   <path d="M36,364 L40,322 L76,304 L116,316 L124,364 Z"/>
-   <path d="M108,364 L118,326 L158,308 L196,320 L204,364 Z"/>
-   <path d="M196,364 L204,318 L244,302 L284,316 L290,364 Z"/>
-   <path d="M280,364 L288,322 L328,306 L364,320 L364,364 Z"/>
-   <path d="M146,364 L160,342 L196,334 L232,344 L240,364 Z" fill="#4a3d3a"/>
+   <path d="M34,326 L38,306 L72,298 L104,306 L110,326 Z"/>
+   <path d="M100,326 L108,304 L146,296 L178,306 L184,326 Z"/>
+   <path d="M176,326 L184,302 L224,294 L258,304 L262,326 Z"/>
+   <path d="M254,326 L262,306 L300,296 L332,304 L338,326 Z"/>
+   <path d="M330,326 L338,302 L378,296 L410,306 L416,326 Z"/>
+   <path d="M404,326 L412,304 L446,300 L446,326 Z"/>
   </g>
   <g class="cr" fill="none">
-   <path d="M48,334 L66,344 L84,332 L102,346 L118,338 M162,322 L174,340 L192,336 M214,326 L232,340 L250,330 L270,344 M296,336 L316,326 L336,342 L356,334 M168,352 L188,348 L204,356 L226,350" stroke="#ff6a14" stroke-width="6"/>
-   <path d="M48,334 L66,344 L84,332 L102,346 L118,338 M162,322 L174,340 L192,336 M214,326 L232,340 L250,330 L270,344 M296,336 L316,326 L336,342 L356,334 M168,352 L188,348 L204,356 L226,350" stroke="#fff2a8" stroke-width="2" stroke-linecap="round"/>
+   <path d="M44,314 L60,320 L76,310 L96,318 M118,312 L136,320 L154,308 L172,316 M194,310 L212,318 L232,306 L250,314 M272,312 L290,320 L310,308 L328,316 M348,310 L366,318 L386,306 L404,314 M418,314 L432,308 L444,316" stroke="#ff6a14" stroke-width="5"/>
+   <path d="M44,314 L60,320 L76,310 L96,318 M118,312 L136,320 L154,308 L172,316 M194,310 L212,318 L232,306 L250,314 M272,312 L290,320 L310,308 L328,316 M348,310 L366,318 L386,306 L404,314 M418,314 L432,308 L444,316" stroke="#fff2a8" stroke-width="1.6"/>
   </g>
   <g class="sp" fill="#ffd36b" stroke-width="2.5">
-   <path d="M80,290 l5,-8 5,8 -5,8 Z"/><path d="M150,262 l4,-7 4,7 -4,7 Z"/><path d="M244,280 l5,-8 5,8 -5,8 Z"/><path d="M330,268 l4,-7 4,7 -4,7 Z"/><path d="M196,300 l4,-6 4,6 -4,6 Z"/><path d="M58,250 l3,-5 3,5 -3,5 Z"/><path d="M350,300 l3,-5 3,5 -3,5 Z"/>
+   <path d="M70,280 l4,-7 4,7 -4,7 Z"/><path d="M160,270 l4,-7 4,7 -4,7 Z"/><path d="M236,286 l3,-6 3,6 -3,6 Z"/><path d="M300,266 l4,-7 4,7 -4,7 Z"/><path d="M372,282 l4,-7 4,7 -4,7 Z"/><path d="M420,262 l3,-5 3,5 -3,5 Z"/>
   </g>
  </g>
 </svg>
