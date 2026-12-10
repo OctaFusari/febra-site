@@ -508,7 +508,7 @@ const evLabel=e=>fmt(parse(e.data),{weekday:'long',day:'numeric',month:'long'})+
 function drawDates(){$('#dates').innerHTML=CFG.eventi.map(e=>{const d=parse(e.data);return`<button type="button" class="date" data-id="${esc(e.id)}" aria-pressed="${e.id===st.ev}"><span class="d">${d.getDate()}<small>${esc(fmt(d,{month:'short'}))}</small></span><b>${esc(e.nome?e.nome+', ':'')}${esc(fmt(d,{weekday:'long'}))} dalle ${esc(e.ora)}</b><span>${esc(e.luogo)}</span></button>`}).join('')}
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('.date');if(!b)return;st.ev=b.dataset.id;drawDates()});
 
-function drawQty(){const o=$('#q');o.textContent=st.q;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');$('#each').textContent=st.q+' × '+eur(CFG.prezzo)+' ingresso';$('#tot').textContent=eur(total());$('#split').textContent='Più '+eur(CFG.tessera)+' di tessera NeurUni per chi non è ancora socio: lo indichi al passo dopo. Il totale si aggiorna da solo.';$('#minus').disabled=st.q<=1;$('#plus').disabled=st.q>=CFG.max;nav()}
+function drawQty(){const o=$('#q');o.textContent=st.q;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');{const k=st.q-nuovi().length,full=eur(CFG.prezzo+CFG.tessera),base=eur(CFG.prezzo);$('#each').textContent=k?`${st.q-k} × ${full} + ${k} × ${base}`:`${st.q} × ${full} ingresso + tessera`;}$('#tot').textContent=eur(total());$('#split').textContent=`${eur(CFG.prezzo)} se hai già la tessera NeurUni: lo indichi al passo dopo e il totale si aggiorna da solo.`;$('#minus').disabled=st.q<=1;$('#plus').disabled=st.q>=CFG.max;nav()}
 $('#minus').onclick=()=>{if(st.q>1){st.q--;drawQty()}};$('#plus').onclick=()=>{if(st.q<CFG.max){st.q++;drawQty()}};
 
 function drawNames(){
