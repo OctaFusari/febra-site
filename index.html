@@ -488,7 +488,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   requestAnimationFrame(loop)}
 
 /* hero */
-{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,'Ingresso '+eur(CFG.prezzo),'Tessera NeurUni '+eur(CFG.tessera)+' se non sei socio','Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
+{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,eur(CFG.prezzo+CFG.tessera)+' con tesseramento',eur(CFG.prezzo)+' se già tesserati','Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
 const v=$('#vid');if(v){v.play?.().catch(()=>{});if(RM)v.pause()}
 
 /* scintille dai bottoni */
