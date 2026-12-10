@@ -227,8 +227,10 @@ input[type=text]{width:100%;font:16px Archivo,sans-serif;color:var(--cr);backgro
 input[type=text]:focus{border-color:var(--hot);outline:none;box-shadow:0 0 0 3px rgba(255,138,42,.3)}
 input.bad{border-color:#ff7a66}
 .who{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;margin-bottom:12px}
+.who .soc{grid-column:2/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);cursor:pointer;margin-top:-2px}
+.who .soc input{width:22px;height:22px;accent-color:var(--or);flex:none}
 .who .n{font:italic 900 30px "Barlow Condensed",sans-serif;color:var(--or);padding-bottom:8px}
-@media(max-width:520px){.who{grid-template-columns:28px minmax(0,1fr)}.who>div:last-child{grid-column:2}}
+@media(max-width:520px){.who{grid-template-columns:28px minmax(0,1fr)}.who>div+div{grid-column:2}}
 .err{color:#ff9a86;font-size:14px;min-height:1.4em;margin:4px 0 0}
 .box{border:1px solid var(--hair);padding:16px;margin:14px 0;background:rgba(0,0,0,.2)}
 .check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:6px 0}
@@ -285,17 +287,19 @@ input.bad{border-color:#ff7a66}
     <div class="step" data-t="Chi viene">
       <p class="small" style="margin-top:0">Nome e cognome come sul documento: li controlliamo all'ingresso.</p>
       <div id="names"></div>
+      <p class="small" id="nameTot" style="margin:4px 0 0;font-size:15px;color:var(--ye)"></p>
       <div class="box"><label class="check"><input type="checkbox" id="adult"><span>Confermo che tutte le persone in lista sono <b>maggiorenni (18+)</b>. All'ingresso controlliamo il documento.</span></label></div>
       <p class="err" id="nameErr"></p>
     </div>
 
-    <div class="step" data-t="Il form">
+    <div class="step" data-t="Tesseramento">
       <div id="formNew">
-        <p style="margin-top:0">Prima di pagare, chi viene deve compilare il nostro form Google. <b>Si fa una volta sola</b>: se l'hai già fatto per una Febra passata, basta spuntare qui sotto.</p>
-        <div class="nav" style="margin-top:0"><a class="btn" id="formLink" target="_blank" rel="noopener">Apri il form ↗</a><button type="button" class="ghost" id="copyForm">Copia link per gli amici</button></div>
+        <p style="margin-top:0">Per entrare bisogna essere tesserati all'<b>associazione NeurUni</b>: il tesseramento si fa compilando questo form e costa 10 €, già incluso nel totale. <b>Chi è già tesserato a NeurUni non deve rifarlo.</b></p>
+        <p class="small" id="formWho" style="margin-top:0"></p>
+        <div class="nav" style="margin-top:0"><a class="btn" id="formLink" target="_blank" rel="noopener">Fai il tesseramento ↗</a><button type="button" class="ghost" id="copyForm">Copia link per gli amici</button></div>
         <div class="box"><label class="check"><input type="checkbox" id="formOk"><span id="formOkTxt"></span></label></div>
       </div>
-      <div id="formOld" class="box done" hidden>✓ Da questo telefono il form risulta già compilato. <button type="button" class="ghost" id="formReset" style="min-height:38px;margin-top:8px;font-size:16px">Devo ancora farlo</button></div>
+      <div id="formOld" class="box done" hidden>✓ Siete tutti già soci NeurUni: niente tesseramento da fare, vai avanti.</div>
     </div>
 
     <div class="step" data-t="Pagamento">
@@ -379,7 +383,7 @@ footer .hand{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50
 <section class="band on-or"><div class="wrap">
  <h2 class="rv">Come funziona</h2>
  <div class="faq">
-  <div class="tile dots rv"><h3>Perché il form Google?</h3><p>Ci serve per la registrazione. Lo compila ogni persona una volta sola, poi vale per tutte le Febra successive.</p></div>
+  <div class="tile dots rv"><h3>Perché il tesseramento?</h3><p>La festa è riservata ai soci dell'associazione NeurUni. L'ingresso costa 10 €; chi non è ancora socio aggiunge 10 € di tessera e compila il form. Chi è già tesserato non deve rifarlo.</p></div>
   <div class="tile dots rv" style="--d:.12s"><h3>Come arriva la conferma?</h3><p>Dopo il pagamento mandi il riepilogo su WhatsApp con il codice ordine. Quando vediamo i soldi, ti rispondiamo.</p></div>
   <div class="tile dots rv" style="--d:.24s"><h3>Cosa porto all'ingresso?</h3><p>Un documento d'identità: l'ingresso è riservato ai maggiorenni (18+) e controlliamo nome e cognome sulla lista. Il codice ordine aiuta se qualcosa non torna.</p></div>
  </div>
@@ -399,8 +403,8 @@ footer .hand{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50
 /* ======= CONFIGURAZIONE: cambia solo qui ======= */
 const CFG={
   eventi:[{id:'cap26',nome:'Capodanno',data:'2026-12-31',ora:'21:30',luogo:'Neuruni Social Club'}],
-  prezzo:20,            // € per prevendita
-  voci:[['Associazione',10],['Costi della serata',10]], // come si divide il prezzo
+  prezzo:10,            // € di ingresso, per tutti
+  tessera:10,           // € di tessera NeurUni, solo per chi non è ancora socio
   max:8,                // prevendite massime per ordine
   form:'https://docs.google.com/forms/d/e/1FAIpQLSf5lLoo3lPCc4cikO1qXPlaJORowXmJ1Xl-rODr_MlZbhH40Q/viewform',
   paypal:'FebraFestival', // nome utente paypal.me
@@ -484,7 +488,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   requestAnimationFrame(loop)}
 
 /* hero */
-{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,'Prevendita '+eur(CFG.prezzo),'Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
+{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,'Ingresso '+eur(CFG.prezzo),'Tessera NeurUni '+eur(CFG.tessera)+' se non sei socio','Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
 const v=$('#vid');if(v){v.play?.().catch(()=>{});if(RM)v.pause()}
 
 /* scintille dai bottoni */
@@ -504,29 +508,34 @@ const evLabel=e=>fmt(parse(e.data),{weekday:'long',day:'numeric',month:'long'})+
 function drawDates(){$('#dates').innerHTML=CFG.eventi.map(e=>{const d=parse(e.data);return`<button type="button" class="date" data-id="${esc(e.id)}" aria-pressed="${e.id===st.ev}"><span class="d">${d.getDate()}<small>${esc(fmt(d,{month:'short'}))}</small></span><b>${esc(e.nome?e.nome+', ':'')}${esc(fmt(d,{weekday:'long'}))} dalle ${esc(e.ora)}</b><span>${esc(e.luogo)}</span></button>`}).join('')}
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('.date');if(!b)return;st.ev=b.dataset.id;drawDates()});
 
-function drawQty(){const o=$('#q');o.textContent=st.q;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');$('#each').textContent=st.q+' × '+eur(CFG.prezzo);$('#tot').textContent=eur(st.q*CFG.prezzo);$('#split').textContent='Ogni prevendita: '+CFG.voci.map(([l,v])=>eur(v)+' '+l.toLowerCase()).join(' + ')+'.';$('#minus').disabled=st.q<=1;$('#plus').disabled=st.q>=CFG.max;nav()}
+function drawQty(){const o=$('#q');o.textContent=st.q;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');$('#each').textContent=st.q+' × '+eur(CFG.prezzo)+' ingresso';$('#tot').textContent=eur(total());$('#split').textContent='Più '+eur(CFG.tessera)+' di tessera NeurUni per chi non è ancora socio: lo indichi al passo dopo. Il totale si aggiorna da solo.';$('#minus').disabled=st.q<=1;$('#plus').disabled=st.q>=CFG.max;nav()}
 $('#minus').onclick=()=>{if(st.q>1){st.q--;drawQty()}};$('#plus').onclick=()=>{if(st.q<CFG.max){st.q++;drawQty()}};
 
 function drawNames(){
-  while(st.names.length<st.q)st.names.push({n:'',c:''});
-  $('#names').innerHTML=Array.from({length:st.q},(_,i)=>{const p=st.names[i];return`<div class="who"><span class="n">${i+1}</span><div><label class="f" for="n${i}">Nome</label><input type="text" id="n${i}" data-i="${i}" data-k="n" autocomplete="${i?'off':'given-name'}" value="${esc(p.n)}"></div><div><label class="f" for="c${i}">Cognome</label><input type="text" id="c${i}" data-i="${i}" data-k="c" autocomplete="${i?'off':'family-name'}" value="${esc(p.c)}"></div></div>`}).join('');
+  while(st.names.length<st.q)st.names.push({n:'',c:'',s:false});
+  $('#names').innerHTML=Array.from({length:st.q},(_,i)=>{const p=st.names[i];return`<div class="who"><span class="n">${i+1}</span><div><label class="f" for="n${i}">Nome</label><input type="text" id="n${i}" data-i="${i}" data-k="n" autocomplete="${i?'off':'given-name'}" value="${esc(p.n)}"></div><div><label class="f" for="c${i}">Cognome</label><input type="text" id="c${i}" data-i="${i}" data-k="c" autocomplete="${i?'off':'family-name'}" value="${esc(p.c)}"></div><label class="soc"><input type="checkbox" data-i="${i}" data-k="s"${p.s?' checked':''}><span>Già socio NeurUni</span></label></div>`}).join('');
+  $('#nameTot').textContent='Totale: '+eur(total())+(nuovi().length?` (di cui ${eur(nuovi().length*CFG.tessera)} di tessera per ${nuovi().length===1?'1 nuovo socio':nuovi().length+' nuovi soci'})`:' (tutti già soci)');
   $('#nameErr').textContent='';
 }
-$('#names').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;st.names[+t.dataset.i][t.dataset.k]=t.value;t.classList.remove('bad');ls.set('names',st.names)});
-const people=()=>st.names.slice(0,st.q).map(p=>({n:p.n.trim(),c:p.c.trim()}));
+const onName=e=>{const t=e.target;if(!t.dataset.k)return;st.names[+t.dataset.i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;t.classList.remove('bad');ls.set('names',st.names);if(t.type==='checkbox'){st.formOk=false;$('#nameTot').textContent='Totale: '+eur(total())+(nuovi().length?` (di cui ${eur(nuovi().length*CFG.tessera)} di tessera per ${nuovi().length===1?'1 nuovo socio':nuovi().length+' nuovi soci'})`:' (tutti già soci)')}};
+$('#names').addEventListener('input',onName);$('#names').addEventListener('change',onName);
+const people=()=>Array.from({length:st.q},(_,i)=>st.names[i]||{n:'',c:'',s:false}).map(p=>({n:(p.n||'').trim(),c:(p.c||'').trim(),s:!!p.s}));
+const nuovi=()=>people().filter(p=>!p.s);
+const total=()=>people().reduce((t,p)=>t+CFG.prezzo+(p.s?0:CFG.tessera),0);
 function namesValid(){let ok=true;$$('#names input').forEach(i=>{const bad=i.value.trim().length<2;i.classList.toggle('bad',bad);if(bad)ok=false});if(!ok){$('#nameErr').textContent='Manca qualche nome o cognome.';$('#names input.bad')?.focus();return false}if(!$('#adult').checked){$('#nameErr').textContent='L\'ingresso è solo per maggiorenni: conferma che tutte le persone hanno almeno 18 anni.';$('#adult').focus();return false}$('#nameErr').textContent='';return true}
 
 $('#formLink').href=CFG.form;
-function drawForm(){$('#formOld').hidden=!st.form;$('#formNew').hidden=st.form;$('#formOk').checked=st.formOk;$('#formOkTxt').textContent=st.q>1?`Tutte le ${st.q} persone in lista hanno compilato il form (anche in passato)`:'Ho compilato il form (anche in passato)'}
+function drawForm(){const nw=nuovi();$('#formOld').hidden=nw.length>0;$('#formNew').hidden=nw.length===0;$('#formOk').checked=st.formOk;
+  $('#formWho').textContent=nw.length?'Devono fare il tesseramento: '+nw.map(p=>p.n+' '+p.c).join(', ')+'.':'';
+  $('#formOkTxt').textContent=nw.length>1?`Tutte le ${nw.length} persone nuove hanno compilato il form di tesseramento`:'Il form di tesseramento è compilato'}
 $('#formOk').onchange=e=>{st.formOk=e.target.checked;nav();if(st.formOk){const r=$('#next').getBoundingClientRect();sparkAt(r.left+r.width/2,r.top+r.height/2,30)}};
-$('#formReset').onclick=()=>{st.form=false;st.formOk=false;ls.set('formDone',false);drawForm();nav()};
 copyBtn($('#copyForm'),()=>CFG.form);
 
 const code=()=>st.code||(st.code='FB-'+Array.from({length:4},()=>'ACDEFHJKMNPRTUVWXY3479'[Math.floor(R()*22)]).join(''));
 const causale=()=>{const full=`${CFG.causale} - ${people().map(p=>p.n+' '+p.c).join(', ')}`;return full.length<=140?full:`${CFG.causale} - ${people().map(p=>p.c).join(', ')}`};
 function drawPay(){
   $$('.pay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.pay));
-  const tot=eur(st.q*CFG.prezzo),box=$('#payBox');
+  const tot=eur(total()),box=$('#payBox');
   if(!st.pay){box.innerHTML=`<p class="small">Scegli come pagare ${esc(tot)}.</p>`;return}
   if(st.pay==='paypal'){
     box.innerHTML=`<div class="box"><div class="row"><div><small>Totale</small><b>${esc(tot)}</b></div></div><div class="row"><div><small>Nella nota PayPal scrivi</small><code>${esc(causale())}</code></div><button type="button" class="ghost" data-copy="c">Copia</button></div></div><a class="btn" style="width:100%" target="_blank" rel="noopener" href="https://paypal.me/${encodeURIComponent(CFG.paypal)}/${st.q*CFG.prezzo}EUR">Paga ${esc(tot)} con PayPal ↗</a><p class="small">Si apre PayPal con l'importo già inserito. Poi torna qui e premi “Ho pagato”.</p>`;
@@ -538,10 +547,10 @@ function drawPay(){
 $('.pay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pay=b.dataset.m;drawPay();nav()});
 
 function drawOk(){
-  const ps=people(),e=ev(),tot=eur(st.q*CFG.prezzo);
+  const ps=people(),e=ev(),tot=eur(total());
   $('#okCode').textContent=code();
-  $('#okList').innerHTML=ps.map((p,i)=>`<li>${i+1}. ${esc(p.n)} ${esc(p.c)}</li>`).join('')+`<li><b>${esc(evLabel(e))}</b> · ${esc(tot)} · ${st.pay==='paypal'?'PayPal':'Bonifico'}</li>`;
-  const msg=`Ciao! Prevendite Febra ${evLabel(e)}\nCodice: ${code()}\n${ps.map((p,i)=>`${i+1}. ${p.n} ${p.c}`).join('\n')}\nTotale: ${tot} via ${st.pay==='paypal'?'PayPal':'bonifico'}`;
+  $('#okList').innerHTML=ps.map((p,i)=>`<li>${i+1}. ${esc(p.n)} ${esc(p.c)} <span class="small">${p.s?'· già socio':'· + tessera'}</span></li>`).join('')+`<li><b>${esc(evLabel(e))}</b> · ${esc(tot)} · ${st.pay==='paypal'?'PayPal':'Bonifico'}</li>`;
+  const msg=`Ciao! Prevendite Febra ${evLabel(e)}\nCodice: ${code()}\n${ps.map((p,i)=>`${i+1}. ${p.n} ${p.c}${p.s?' (già socio)':' (nuovo socio)'}`).join('\n')}\nTotale: ${tot} via ${st.pay==='paypal'?'PayPal':'bonifico'}`;
   $('#wa').href='https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(msg);
   $('#waTxt').textContent='Se WhatsApp non si apre, scrivi al +'+CFG.whatsapp+' con codice e nomi.';
   const r=$('#okCode').getBoundingClientRect();setTimeout(()=>sparkAt(r.left+r.width/2,r.top+r.height/2,70,1.4),250);
@@ -556,8 +565,8 @@ function nav(){
   $('#back').style.visibility=st.step>0&&st.step<N-1?'visible':'hidden';
   $('#nav').hidden=st.step===N-1;
   const nx=$('#next');
-  nx.textContent=st.step===N-2?'Ho pagato':st.step===1?`Continua · ${eur(st.q*CFG.prezzo)}`:'Avanti';
-  nx.disabled=(st.step===3&&!st.form&&!st.formOk)||(st.step===4&&!st.pay);
+  nx.textContent=st.step===N-2?'Ho pagato':st.step===1?`Continua · ${eur(total())}`:'Avanti';
+  nx.disabled=(st.step===3&&nuovi().length>0&&!st.formOk)||(st.step===4&&!st.pay);
 }
 function go(i,scroll=true){
   st.step=i;
@@ -568,7 +577,7 @@ function go(i,scroll=true){
 /* salva l'ordine nel foglio Google (una riga per persona, stato "in attesa") */
 function saveOrder(){
   const out=$('#saveTxt'),e=ev(),data={codice:code(),evento:`${e.nome||'Febra'} ${fmt(parse(e.data),{day:'2-digit',month:'2-digit'})}`,metodo:st.pay==='paypal'?'PayPal':'Bonifico',
-    causale:causale(),quantita:st.q,totale:st.q*CFG.prezzo,persone:people().map(p=>({nome:p.n,cognome:p.c}))};
+    causale:causale(),quantita:st.q,totale:total(),persone:people().map(p=>({nome:p.n,cognome:p.c+(p.s?'':' (nuovo socio)')}))};
   const req=fetch(CFG.sheet,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
   const wait=new Promise((_,ko)=>setTimeout(()=>ko(new Error('timeout')),15000));
   return Promise.race([req,wait]).then(()=>{st.saved=data.codice;out.textContent='✓ Ordine registrato nella nostra lista.'});
@@ -590,7 +599,6 @@ $('#svRetry').onclick=()=>submitOrder();
 $('#svSkip').onclick=()=>{overlay(null);$('#saveTxt').textContent='Ordine non registrato: manda il riepilogo su WhatsApp, così lo segniamo noi.';go(5)};
 $('#next').onclick=()=>{
   if(st.step===2&&!namesValid())return;
-  if(st.step===3&&st.formOk){st.form=true;ls.set('formDone',true)}
   if(st.step===4){submitOrder();return}
   go(Math.min(st.step+1,N-1));
 };
