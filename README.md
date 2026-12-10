@@ -1,6 +1,6 @@
 # Febra · Prevendite
 
-Sito per le prevendite di **Febra**, la festa di Capodanno all'Associazione Urla di Rovereto.
+Sito per le prevendite di **Febra**, la festa di Capodanno al Neuruni Social Club.
 
 Flusso: data → numero di prevendite → nome e cognome di ogni persona → Google Form (una volta sola) → pagamento con PayPal o bonifico → riepilogo su WhatsApp con codice ordine.
 
