@@ -80,6 +80,10 @@ html.js:not(.introdone){overflow:hidden}
 html:not(.js) #intro{display:none}
 .stage{display:grid;place-items:center;min-height:0}
 .hin{will-change:transform,opacity}
+.ob{position:absolute;top:-22px;right:-14px;z-index:3;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:var(--ye);color:var(--ch);text-align:center;font:italic 900 34px/.82 "Barlow Condensed",sans-serif;text-transform:uppercase;box-shadow:0 0 0 4px var(--ch),0 0 0 7px var(--ye),6px 8px 0 7px rgba(0,0,0,.45);transform:rotate(-12deg);animation:obw 2.4s ease-in-out infinite}
+.ob small{display:block;font:700 11px/1.2 "Space Mono",monospace;letter-spacing:.08em;margin-top:4px}
+@keyframes obw{50%{transform:rotate(-6deg) scale(1.06)}}
+@media(max-width:700px){.ob{width:96px;height:96px;font-size:25px;top:-18px;right:auto;left:-10px}}
 .nx{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;width:min(100%,1040px);padding:clamp(18px,2.6vw,28px);background:rgba(18,15,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative;box-shadow:0 0 0 6px var(--ch),0 30px 60px -30px rgba(0,0,0,.9)}
 .nx::after{content:"";position:absolute;inset:8px;border:1px solid var(--hair);pointer-events:none}
 .nx .thumb{width:100%;height:auto;display:block}
@@ -113,6 +117,7 @@ html:not(.js) #intro{display:none}
   </div>
   <div class="stage hin" id="hin">
     <div class="nx">
+      <span class="ob" aria-label="Open bar">Open<br>bar</span>
 <svg class="thumb ill" viewBox="0 0 480 360" role="img" aria-label="Illustrazione: tre persone che ballano tra le braci davanti a un murale fluorescente">
  <defs>
   <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
@@ -188,6 +193,14 @@ html:not(.js) #intro{display:none}
     </div>
   </div>
 </header>
+<style>
+.ticker{overflow:hidden;background:var(--or);color:var(--ch);border-block:4px solid var(--ch);transform:rotate(-1.5deg);margin:-14px -2vw 0;position:relative;z-index:4;box-shadow:0 10px 30px -10px rgba(255,90,20,.6)}
+.ticker div{display:flex;width:max-content;animation:tk 22s linear infinite}
+.ticker span{font:italic 900 clamp(30px,5vw,52px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;padding:12px 0;white-space:nowrap}
+.ticker span i{font-style:normal;color:var(--ye);-webkit-text-stroke:2px var(--ch);margin:0 .5em}
+@keyframes tk{to{transform:translateX(-50%)}}
+</style>
+<div class="ticker" aria-label="Open bar"><div aria-hidden="true"><span>Open bar<i>✦</i>Capodanno 2027<i>✦</i>Open bar<i>✦</i>Neuruni Social Club<i>✦</i>Open bar<i>✦</i>31 dicembre<i>✦</i></span><span>Open bar<i>✦</i>Capodanno 2027<i>✦</i>Open bar<i>✦</i>Neuruni Social Club<i>✦</i>Open bar<i>✦</i>31 dicembre<i>✦</i></span></div></div>
 
 <style>
 #prevendite{background:transparent}
@@ -345,7 +358,7 @@ input.bad{border-color:#ff7a66}
  <p class="lead rv" style="--d:.1s;margin-bottom:0">Il 31 dicembre al Neuruni Social Club. Tre spazi, scegli tu come passare la notte.</p>
  <div class="spazi">
   <div class="sp tile dots rv" style="--c:#e5533c"><span class="rz"></span><b>01</b><h3>Sala musica</h3><p>Musica e concerto: la sala dove si balla.</p></div>
-  <div class="sp tile dots rv" style="--c:#efd9a0;--d:.12s"><span class="rz"></span><b>02</b><h3>Sala soft</h3><p>Più tranquilla, per chiacchierare e prendere da bere.</p></div>
+  <div class="sp tile dots rv" style="--c:#efd9a0;--d:.12s"><span class="rz"></span><b>02</b><h3>Sala soft</h3><p>Più tranquilla, per chiacchierare e prendere da bere all'open bar.</p></div>
   <div class="sp tile dots rv" style="--c:#f1e4c8;--d:.24s"><span class="rz"></span><b>03</b><h3>Zona esterna</h3><p>Per una boccata d'aria tra un pezzo e l'altro.</p></div>
  </div>
 </div></section>
@@ -489,7 +502,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   requestAnimationFrame(loop)}
 
 /* hero */
-{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=[e.luogo,'Dalle '+e.ora,'Ingresso '+PZ(),'Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
+{const e=CFG.eventi[0],d=parse(e.data);$('#nxDate').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('#nxFacts').innerHTML=['Open bar',e.luogo,'Dalle '+e.ora,'Ingresso '+PZ(),'Solo maggiorenni · 18+'].map(x=>`<li>${esc(x)}</li>`).join('')}
 $$('.pz').forEach(el=>el.textContent=PZ());
 const v=$('#vid');if(v){v.play?.().catch(()=>{});if(RM)v.pause()}
 
