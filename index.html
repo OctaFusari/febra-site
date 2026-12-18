@@ -112,7 +112,7 @@ html:not(.js) #intro{display:none}
 <header class="hero" id="hero">
   <div class="bg" aria-hidden="true"><img src="media/loop.jpg" alt=""><video id="vid" src="media/loop.mp4" poster="media/loop.jpg" autoplay muted loop playsinline preload="metadata"></video></div>
   <div class="htop">
-    <a class="mini" id="mini" href="#hero" aria-label="Febra: tocca per accendere"><span class="lg"><canvas id="miniCv" aria-hidden="true"></canvas></span><img src="media/logo-small.png" alt="febra"></a>
+    <a class="mini" id="mini" href="#hero" aria-label="Febra: tocca per accendere il fuoco e la musica"><span class="lg"><canvas id="miniCv" aria-hidden="true"></canvas></span><img src="media/logo-small.png" alt="febra"></a>
     <a class="toplink" href="#prevendite">Prevendite</a>
   </div>
   <div class="stage hin" id="hin">
@@ -438,20 +438,6 @@ footer .hand{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50
 </style>
 <div class="credit"><small>Designed by</small><a href="https://octimal.it" target="_blank" rel="noopener">OCTIMAL</a></div>
 
-<style>
-.music{position:fixed;left:16px;bottom:16px;z-index:65;min-height:48px;padding:0 16px 0 14px;gap:10px;font-size:17px;background:rgba(18,15,14,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ye);border-color:var(--ye)}
-.music:hover{background:var(--ye);color:var(--ch)}
-.music .eq{display:inline-flex;align-items:flex-end;gap:3px;height:18px}
-.music .eq i{width:3px;height:4px;background:currentColor;transition:height .3s}
-.music.on .eq i{animation:eqb .9s ease-in-out infinite alternate}
-.music.on .eq i:nth-child(2){animation-delay:-.3s}.music.on .eq i:nth-child(3){animation-delay:-.6s}.music.on .eq i:nth-child(4){animation-delay:-.15s}
-@keyframes eqb{0%{height:4px}100%{height:18px}}
-.music.hint{animation:mh 1.6s ease-in-out infinite}
-@keyframes mh{50%{box-shadow:0 0 0 6px rgba(255,194,74,.25)}}
-.credit{padding-bottom:80px!important}
-@media(max-width:600px){.music{left:12px;bottom:12px;min-height:44px;padding:0 12px;font-size:15px}}
-</style>
-<button type="button" class="music hint" id="music" aria-pressed="false" aria-label="Musica di sottofondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ml">Musica</span></button>
 <audio id="bgm" src="media/febra-afro.mp3" loop preload="auto"></audio>
 <script src="logo-fx.js"></script>
 <script>
@@ -512,11 +498,12 @@ function embers(dt,t){
 /* ===== intro: logo grande in fiamme su grigio, poi sfuma; in alto a sinistra resta il logo piccolo acceso ===== */
 const root=document.documentElement,logoBox=$('#logo'),mini=$('#mini');
 let ended=false,big=null;
-/* logo piccolo: bianco; al click prende fuoco (e al secondo click si spegne) */
+/* logo piccolo: bianco; al click prende fuoco e parte la musica (al secondo click si spegne tutto) */
 let small=null,smallP=null;
 mini.addEventListener('click',e=>{
   e.preventDefault();
-  if(mini.classList.contains('fire')){mini.classList.remove('fire');setTimeout(()=>small&&small.visible(false),300);return}
+  if(music.on||mini.classList.contains('fire')){music.stop();mini.classList.remove('fire');mini.setAttribute('aria-label','Febra: tocca per accendere il fuoco e la musica');setTimeout(()=>small&&small.visible(false),300);return}
+  music.play();mini.setAttribute('aria-label','Febra: tocca per spegnere il fuoco e la musica');
   try{
     if(!smallP)smallP=window.FebraLogo?FebraLogo($('#miniCv'),{duration:1300}):null;
     if(!smallP)return;
@@ -673,19 +660,17 @@ lb.addEventListener('click',()=>{lb.hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true});
 
 
-/* ===== musica di sottofondo: parte al primo tocco, il tasto in basso a sinistra la spegne ===== */
-{
-  const au=$('#bgm'),mb=$('#music');let want=ls.get('music',true),started=false,fadeId=0;
-  const ui=on=>{mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);mb.querySelector('.ml').textContent=on?'Musica on':'Musica off';if(on||started)mb.classList.remove('hint')};
+/* ===== musica di sottofondo: parte quando il logo in alto prende fuoco, si spegne quando si spegne ===== */
+const music=(()=>{
+  const au=$('#bgm');let on=false,fadeId=0;
   const fade=(to,ms,done)=>{const id=++fadeId,from=au.volume,t0=performance.now();const st=t=>{if(id!==fadeId)return;const k=Math.min(1,(t-t0)/ms);au.volume=from+(to-from)*k;k<1?requestAnimationFrame(st):done&&done()};requestAnimationFrame(st)};
-  const play=()=>{started=true;au.volume=0;const p=au.play();ui(true);(p&&p.then?p:Promise.resolve()).then(()=>fade(.5,1200)).catch(()=>ui(false))};
-  const stop=()=>{ui(false);fade(0,400,()=>au.pause())};
-  mb.addEventListener('click',()=>{if(au.paused||!mb.classList.contains('on')){want=true;ls.set('music',true);play()}else{want=false;ls.set('music',false);stop()}});
-  const first=e=>{if(started||!want||mb.contains(e.target))return;play()};
-  addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!au.paused)au.pause()}else if(want&&started&&mb.classList.contains('on'))au.play().catch(()=>{})});
-  if(!want){ui(false);mb.classList.remove('hint')}
-}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!au.paused)au.pause()}else if(on)au.play().catch(()=>{})});
+  return{
+    get on(){return on},
+    play(){on=true;au.volume=0;const p=au.play();(p&&p.then?p:Promise.resolve()).then(()=>fade(.5,1200)).catch(()=>{on=false})},
+    stop(){on=false;fade(0,400,()=>au.pause())}
+  };
+})();
 try{history.scrollRestoration='manual'}catch(e){}
 drawDates();go(0,false);watch();requestAnimationFrame(loop);
 }
